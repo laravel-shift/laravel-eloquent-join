@@ -9,10 +9,16 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
+
     strategy:
       matrix:
-        php_version: [7.4, 8.2]
-        laravel_version: [8.*, 10.*, 11.*]
+        php_version: ['7.4', '8.2', '8.3', '8.4', '8.5']
+        laravel_version: ['8.*', '10.*', '11.*', '13.*']
+        exclude:
+          - laravel_version: 13.*
+            php_version: '7.4'
+          - laravel_version: 13.*
+            php_version: '8.2'
 
     steps:
       - name: Checkout commit
@@ -25,10 +31,10 @@ jobs:
 
       - name: Validate composer.json
         run: composer validate
-      
+
       - name: Run composer install
         run: composer install --no-interaction --no-suggest
-        
+
       - name: Run find-and-replace to replace * with 0
         uses: mad9000/actions-find-and-replace-string@1
         id: laravel_version_cleaned
@@ -39,6 +45,6 @@ jobs:
 
       - name: Install Laravel
         run: composer update --no-interaction illuminate/database:^${{ steps.laravel_version_cleaned.outputs.value }}
-    
+
       - name: Run PHPUnit
         run: ./vendor/bin/phpunit
